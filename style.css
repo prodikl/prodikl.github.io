@@ -149,7 +149,13 @@ hr.top-hr {
         font-weight: 900;
         text-transform: uppercase;
     }
-
+    .item .details a {
+        text-decoration: none;
+        color: black;
+    }
+    .item a h1:hover {
+        text-decoration: underline;
+    }
 .type ul {
     list-style: none;
     margin: 0;

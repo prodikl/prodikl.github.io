@@ -10,156 +10,199 @@
 </head>
 <body>
 
+<script>
+    // =========================================================================
+    // SECTION & ITEM DATA
+    // Add, update, or reorder content here.
+    // Each section is an array of items containing title, description, imageLink, url, etc.
+    // =========================================================================
+    const sectionsData = {
+        apps: [
+            {
+                title: "Mortgage Inflation Calc.",
+                description: "Compare monthly payments for mortgages at different prices.",
+                imageLink: "/site-images/mortgage-payment.png",
+                url: "https://sites.google.com/view/mortgage-rate-infl-adjust/full-page-embed",
+                tag: '<i class="fab fa-chrome"></i>',
+                buttonText: "Visit Site"
+            },
+            {
+                title: "Rent vs Buy Calculator",
+                description: "Compare long-run financial outcomes between renting and buying a home.",
+                imageLink: "/site-images/rentbuy.png",
+                url: "https://rent-vs-buy-calculator-aq5.pages.dev/",
+                tag: '<i class="fab fa-chrome"></i>',
+                buttonText: "Visit Site"
+            },
+            {
+                title: "Movement Value",
+                description: "Database and value calculator comparing luxury watch prices with movement costs.",
+                imageLink: "/site-images/movementvalue.png",
+                url: "https://movementvalue.com",
+                tag: '<i class="fab fa-chrome"></i>',
+                buttonText: "Visit Site"
+            },
+            {
+                title: "NoTipMap",
+                description: "Interactive map and directory of tip-free and non-tipping restaurants.",
+                imageLink: "/site-images/notipmap.png",
+                url: "https://notipmap.com",
+                tag: '<i class="fab fa-chrome"></i>',
+                buttonText: "Visit Site"
+            }
+        ],
+        software: [
+            {
+                title: "Subtitle Scanner",
+                description: "Organize and match subtitle files. Copies subtitle files from directories and copies the video file names.",
+                imageLink: "/software/subtitleScanner/images/sub1-thumb.jpg",
+                url: "/software/subtitleScanner",
+                tag: '<i class="fab fa-windows"></i>',
+                buttonText: "VIEW MORE"
+            },
+            {
+                title: "Name Generator",
+                description: "Generate various names by replacing vowels or consonants.",
+                imageLink: "",
+                url: "/namegenerator",
+                tag: '<i class="fab fa-chrome"></i>',
+                buttonText: "VIEW MORE"
+            },
+            {
+                title: "Digress",
+                description: "Debate completely with sub debates on sub debates.",
+                imageLink: "",
+                url: "http://digress.app",
+                tag: '<i class="fab fa-chrome"></i>',
+                buttonText: "VIEW MORE"
+            },
+            {
+                title: "Read Korean",
+                description: "",
+                imageLink: "/site-images/readkorean.jpg",
+                url: "https://play.google.com/store/apps/details?id=air.com.prodikl.ReadKorean",
+                tag: '<i class="fab fa-android"></i>',
+                buttonText: "Visit Site",
+                privacyUrl: "/readkorean"
+            },
+            {
+                title: "Read Chinese",
+                description: "",
+                imageLink: "/site-images/readchinese.jpg",
+                url: "https://play.google.com/store/apps/details?id=com.prodikl.readchinese",
+                tag: '<i class="fab fa-android"></i>',
+                buttonText: "Visit Site"
+            },
+            {
+                title: "Investor",
+                description: "",
+                imageLink: "/site-images/investor.jpg",
+                url: "https://play.google.com/store/apps/details?id=com.prodikl.investor",
+                tag: '<i class="fab fa-android"></i>',
+                buttonText: "Visit Site"
+            },
+            {
+                title: "Track SEPTA",
+                description: "",
+                imageLink: "/site-images/septa.jpg",
+                url: "https://play.google.com/store/apps/details?id=com.prodikl.septatrack",
+                tag: '<i class="fab fa-android"></i>',
+                buttonText: "Visit Site",
+                privacyUrl: "/septa-track/privacy"
+            }
+        ],
+        portfolio: [
+            {
+                title: "Portfolio",
+                description: "My portfolio of web and software development.",
+                imageLink: "",
+                url: "portfolio",
+                tag: "My portfolio",
+                buttonText: "VIEW PORTFOLIO"
+            }
+        ]
+    };
+
+    // =========================================================================
+    // TEMPLATES / LAYOUT
+    // Modify renderItem() to change card layout across all items in one place.
+    // =========================================================================
+    function renderItem(item) {
+        const isExternal = item.url.startsWith('http://') || item.url.startsWith('https://');
+        const target = item.target || (isExternal ? '_blank' : '_self');
+        const image = item.imageLink || item.image;
+        const buttonText = item.buttonText || 'Visit Site';
+
+        const imageHtml = image
+            ? `<a href="${item.url}" target="${target}"><img src="${image}" alt="${item.title}"/></a>`
+            : '';
+        const descHtml = item.description
+            ? `<p>${item.description}</p>`
+            : '';
+        const buttonHtml = item.url
+            ? `<a class="button" href="${item.url}" target="${target}">${buttonText}</a>`
+            : '';
+        const privacyHtml = item.privacyUrl
+            ? `<a class="button visit-site" href="${item.privacyUrl}" target="_blank">Privacy Policy</a>`
+            : '';
+        const tagHtml = item.tag
+            ? `<div class="tags">${item.tag}</div>`
+            : '';
+
+        return `
+            <div class="item">
+                <div class="details">
+                    <a href="${item.url}" target="${target}">
+                        <h1>${item.title}</h1>
+                    </a>
+                    <div class="details-box">
+                        ${imageHtml}
+                        ${descHtml}
+                        ${buttonHtml}
+                        ${privacyHtml}
+                    </div>
+                    ${tagHtml}
+                </div>
+            </div>`;
+    }
+
+    function renderSection(sectionKey, items) {
+        const title = sectionKey.charAt(0).toUpperCase() + sectionKey.slice(1);
+        return `
+    <section class="type">
+        <h1>${title}</h1>
+        <div class="items">
+            ${items.map(renderItem).join('')}
+        </div>
+    </section>`;
+    }
+
+    function renderSections() {
+        const contactSection = document.getElementById('contact-section');
+        const html = Object.entries(sectionsData)
+            .map(([sectionKey, items]) => renderSection(sectionKey, items))
+            .join('');
+
+        if (contactSection) {
+            contactSection.insertAdjacentHTML('beforebegin', html);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', renderSections);
+    } else {
+        renderSections();
+    }
+</script>
+
 <div>
     <section id="top" class="center">
         <h3><a href="/">PRODIKL</a></h3>
     </section>
-    <section class="type">
-        <h1>Apps</h1>
-        <div class="items">
-            <div class="item">
-                <div class="details">
-                    <h1>Rent vs Buy Calculator</h1>
-                    <div class="details-box">
-                        <a href="https://rent-vs-buy-calculator-aq5.pages.dev/" target="_blank">
-                            <img src="/site-images/rentbuy.png"/>
-                        </a>
-                        <p>Compare long-run financial outcomes between renting and buying a home.</p>
-                        <a class="button" href="https://rent-vs-buy-calculator-aq5.pages.dev/" target="_blank">Visit Site</a>
-                    </div>
-                    <div class="tags"><i class="fab fa-chrome"></i></div>
-                </div>
-            </div>
-            <div class="item">
-                <div class="details">
-                    <h1>Movement Value</h1>
-                    <div class="details-box">
-                        <a href="https://movementvalue.com" target="_blank">
-                            <img src="/site-images/movementvalue.png"/>
-                        </a>
-                        <p>Database and value calculator comparing luxury watch prices with movement costs.</p>
-                        <a class="button" href="https://movementvalue.com" target="_blank">Visit Site</a>
-                    </div>
-                    <div class="tags"><i class="fab fa-chrome"></i></div>
-                </div>
-            </div>
-            <div class="item">
-                <div class="details">
-                    <h1>NoTipMap</h1>
-                    <div class="details-box">
-                        <a href="https://notipmap.com" target="_blank">
-                            <img src="/site-images/notipmap.png"/>
-                        </a>
-                        <p>Interactive map and directory of tip-free and non-tipping restaurants.</p>
-                        <a class="button" href="https://notipmap.com" target="_blank">Visit Site</a>
-                    </div>
-                    <div class="tags"><i class="fab fa-chrome"></i></div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section class="type">
-        <h1>Software</h1>
-        <div class="items">
-            <div class="item">
-                <div class="details">
-                    <h1>Subtitle Scanner</h1>
-                    <div class="details-box">
-                        <img src="/software/subtitleScanner/images/sub1-thumb.jpg"/>
-                        <p>Organize and match subtitle files.
-                            Copies subtitle files from directories and copies the video file names.</p>
-                        <a class="button" href="/software/subtitleScanner">VIEW MORE</a>
-                    </div>
-                    <div class="tags"><i class="fab fa-windows"></i></div>
-                </div>
-            </div>
-            <div class="item">
-                <div class="details">
-                    <h1>Name Generator</h1>
-                    <div class="details-box">
-                        <p>Generate various names by replacing vowels or consonants.</p>
-                        <a class="button" href="/namegenerator">VIEW MORE</a>
-                    </div>
-                    <div class="tags"><i class="fab fa-chrome"></i></div>
-                </div>
-            </div>
-            <div class="item">
-                <div class="details">
-                    <h1>Digress</h1>
-                    <div class="details-box">
-                        <p>Debate completely with sub debates on sub debates.</p>
-                        <a class="button" href="http://digress.app">VIEW MORE</a>
-                    </div>
-                    <div class="tags"><i class="fab fa-chrome"></i></div>
-                </div>
-            </div>
-            <div class="item">
-                <div class="details">
-                    <h1>Read Korean</h1>
-                    <div class="details-box">
-                        <a href="https://play.google.com/store/apps/details?id=air.com.prodikl.ReadKorean"
-                           target="_blank"> <img src="/site-images/readkorean.jpg"/><br/> </a> <a class="button"
-                                                                                                  href="https://play.google.com/store/apps/details?id=air.com.prodikl.ReadKorean"
-                                                                                                  target="_blank">Visit
-                        Site</a> <a class="button" href="/readkorean" class="visit-site"
-                                    target="_blank">Privacy Policy</a></div>
-                    <div class="tags"><i class="fab fa-android"></i></div>
-                </div>
-            </div>
-            <div class="item">
-                <div class="details">
-                    <h1>Read Chinese</h1>
-                    <div class="details-box">
-                        <a href="https://play.google.com/store/apps/details?id=com.prodikl.readchinese" target="_blank">
-                            <img src="/site-images/readchinese.jpg"/><br/> </a> <a class="button"
-                                                                                   href="https://play.google.com/store/apps/details?id=com.prodikl.readchinese"
-                                                                                   target="_blank">Visit Site</a></div>
-                    <div class="tags"><i class="fab fa-android"></i></div>
-                </div>
-            </div>
-            <div class="item">
-                <div class="details">
-                    <h1>Investor</h1>
-                    <div class="details-box">
-                        <a href="https://play.google.com/store/apps/details?id=com.prodikl.investor" target="_blank">
-                            <img src="/site-images/investor.jpg"/><br/>
-                        </a>
-                        <a class="button" href="https://play.google.com/store/apps/details?id=com.prodikl.investor" target="_blank">Visit Site</a></div>
-                    <div class="tags"><i class="fab fa-android"></i></div>
-                </div>
-            </div>
-            <div class="item">
-                <div class="details">
-                    <h1>Track SEPTA</h1>
-                    <div class="details-box">
-                        <a href="https://play.google.com/store/apps/details?id=com.prodikl.septatrack" target="_blank">
-                            <img src="/site-images/septa.jpg"/><br/> </a> <a class="button"
-                                                                             href="https://play.google.com/store/apps/details?id=com.prodikl.septatrack"
-                                                                             target="_blank">Visit Site</a> <a
-                            class="button" href="/septa-track/privacy" class="visit-site"
-                            target="_blank">Privacy Policy</a></div>
-                    <div class="tags"><i class="fab fa-android"></i></div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section class="type">
-        <h1>Portfolio</h1>
-        <div class="items">
-            <div class="item">
-                <div class="details">
-                    <h1>Portfolio</h1>
-                    <div class="details-box">
-                        <p>My portfolio of web and software development.</p>
-                        <a class="button" href="portfolio">VIEW PORTFOLIO</a>
-                    </div>
-                    <div class="tags">My portfolio</div>
-                </div>
-            </div>
-        </div>
-    </section>
 
-    <section class="type">
+    <!-- Dynamic sections (apps, software, portfolio) are rendered here -->
+
+    <section class="type" id="contact-section">
         <h1>Contact</h1>
         <ul>
             <li>Email: <a href="mailto:prodikl.onzkr@simplelogin.com">prodikl.onzkr@simplelogin.com</a></li>
