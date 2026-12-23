@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rent vs Buy Calculator</title>
+    <meta name="description" content="An original rent vs buy calculator to compare long-run financial outcomes.">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-container">
+        <div class="header-content">
+            <h1>Rent vs Buy Calculator</h1>
+            <p class="subhead">Compare the long-run costs of buying a home versus renting with adjustable assumptions.</p>
+        </div>
+        <div class="header-actions">
+            <button id="shareBtn" class="btn btn-primary" type="button" title="Copy shareable link with current settings">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span>Share Link</span>
+            </button>
+            <button id="saveBtn" class="btn btn-secondary" type="button" title="Save current analysis to browser storage">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                <span>Save</span>
+            </button>
+            <button id="loadBtn" class="btn btn-secondary" type="button" title="Load a saved analysis" style="display:none">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>Load Analysis</span>
+            </button>
+            <button id="resetBtn" class="btn btn-secondary" type="button" title="Reset all inputs to default values">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                </svg>
+                <span>Reset</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="container layout">
+    <section class="panel inputs">
+        <h2>The Basics</h2>
+        <div class="grid two-col">
+            <label class="field">
+                <span>Home price (if buying)</span>
+                <div class="input-group">
+                    <input id="homePrice" type="number" min="0" step="1000" value="500000">
+                    <input type="range" min="0" max="100" step="0.1" value="50" class="slider" data-target="homePrice" data-nonlinear="homePrice">
+                </div>
+            </label>
+            <label class="field" id="bundledFeeBasicsContainer" style="display:none">
+                <span>Monthly bundled maintenance (%) (Also repeated below)</span>
+                <div class="input-group">
+                    <input id="bundledMonthlyFeeBasics" type="number" min="0" step="25" value="1500">
+                    <input type="range" min="0" max="8000" step="25" value="1500" class="slider" data-target="bundledMonthlyFeeBasics">
+                </div>
+            </label>
+            <label class="field">
+                <span>Monthly rent (if renting)</span>
+                <div class="input-group">
+                    <input id="monthlyRent" type="number" min="0" step="50" value="2000">
+                    <input type="range" min="0" max="100" step="0.1" value="50" class="slider" data-target="monthlyRent" data-nonlinear="monthlyRent">
+                </div>
+            </label>
+            <label class="field">
+                <span>How long will you stay? (years)</span>
+                <div class="input-group">
+                    <input id="years" type="number" min="1" max="50" step="1" value="10">
+                    <input type="range" min="1" max="40" step="1" value="10" class="slider" data-target="years">
+                </div>
+            </label>
+        </div>
+
+        <h3>Mortgage Details</h3>
+        <div class="grid two-col">
+            <label class="field">
+                <span>Mortgage rate (APR, %)</span>
+                <div class="input-group">
+                    <input id="mortgageRate" type="number" min="0" max="20" step="0.01" value="6.75">
+                    <input type="range" min="0" max="15" step="0.05" value="6.75" class="slider" data-target="mortgageRate">
+                </div>
+            </label>
+            <label class="field">
+                <span>Down payment (%)</span>
+                <div class="input-group">
+                    <input id="downPaymentPct" type="number" min="0" max="100" step="1" value="20">
+                    <input type="range" min="0" max="100" step="1" value="20" class="slider" data-target="downPaymentPct">
+                </div>
+            </label>
+            <label class="field">
+                <span>Mortgage length (years)</span>
+                <div class="input-group">
+                    <input id="mortgageYears" type="number" min="5" max="40" step="5" value="30">
+                    <input type="range" min="10" max="40" step="5" value="30" class="slider" data-target="mortgageYears">
+                </div>
+            </label>
+            <label class="field">
+                <span>PMI rate (%/yr)</span>
+                <div class="input-group">
+                    <input id="pmiRatePct" type="number" min="0" max="5" step="0.05" value="0">
+                    <input type="range" min="0" max="2" step="0.05" value="0" class="slider" data-target="pmiRatePct">
+                </div>
+            </label>
+        </div>
+
+        <h3>Advanced options</h3>
+        <div class="grid two-col">
+            <label class="field">
+                <span>Home price growth (%/yr)</span>
+                <div class="input-group">
+                    <input id="homeGrowthPct" type="number" min="-10" max="20" step="0.1" value="3">
+                    <input type="range" min="-5" max="15" step="0.1" value="3" class="slider" data-target="homeGrowthPct">
+                </div>
+            </label>
+            <label class="field">
+                <span>Rent growth (%/yr)</span>
+                <div class="input-group">
+                    <input id="rentGrowthPct" type="number" min="-10" max="20" step="0.1" value="3">
+                    <input type="range" min="-5" max="15" step="0.1" value="3" class="slider" data-target="rentGrowthPct">
+                </div>
+            </label>
+            <label class="field">
+                <span>Investment return (%/yr)</span>
+                <div class="input-group">
+                    <input id="investmentReturnPct" type="number" min="-10" max="25" step="0.1" value="4.5">
+                    <input type="range" min="-5" max="20" step="0.1" value="4.5" class="slider" data-target="investmentReturnPct">
+                </div>
+            </label>
+            <label class="field">
+                <span>Inflation (%/yr)</span>
+                <div class="input-group">
+                    <input id="inflationPct" type="number" min="-5" max="10" step="0.1" value="3">
+                    <input type="range" min="0" max="10" step="0.1" value="3" class="slider" data-target="inflationPct">
+                </div>
+            </label>
+        </div>
+
+        <h4>Taxes</h4>
+        <div class="grid two-col">
+            <label class="field">
+                <span>How you file your taxes:</span>
+                <div class="radio-group filing">
+                    <label class="radio-option">
+                        <input type="radio" name="filingStatus" value="single" checked>
+                        <span>Individual return</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="filingStatus" value="joint">
+                        <span>Joint return</span>
+                    </label>
+                </div>
+            </label>
+            <label class="field">
+                <span>Property tax rate (% of home value) <span id="propertyTaxBundledBadge" class="tax-bundled-badge" style="display:none">Included in bundled fee</span></span>
+                <div class="input-group">
+                    <input id="propertyTaxRatePct" type="number" min="0" max="10" step="0.05" value="1.35">
+                    <input type="range" min="0" max="8" step="0.05" value="1.35" class="slider" data-target="propertyTaxRatePct">
+                </div>
+            </label>
+            <label class="field">
+                <span>Marginal tax rate (%)</span>
+                <div class="input-group">
+                    <input id="marginalTaxRatePct" type="number" min="0" max="50" step="1" value="20">
+                    <input type="range" min="0" max="50" step="1" value="20" class="slider" data-target="marginalTaxRatePct">
+                </div>
+            </label>
+            <label class="field">
+                <span>Other itemized deductions ($/yr)</span>
+                <div class="input-group">
+                    <input id="otherItemizedDeductions" type="number" min="0" step="500" value="0">
+                    <input type="range" min="0" max="60000" step="500" value="0" class="slider" data-target="otherItemizedDeductions">
+                </div>
+            </label>
+            <label class="field">
+                <span>Capital gains tax rate (%)</span>
+                <div class="input-group">
+                    <input id="capitalGainsRatePct" type="number" min="0" max="30" step="0.5" value="15">
+                    <input type="range" min="0" max="30" step="0.5" value="15" class="slider" data-target="capitalGainsRatePct">
+                </div>
+            </label>
+        </div>
+
+        <h4>Closing costs</h4>
+        <div class="grid two-col">
+            <label class="field">
+                <span>Costs of buying home (% of price)</span>
+                <div class="input-group">
+                    <input id="buyClosingPct" type="number" min="0" max="10" step="0.1" value="4">
+                    <input type="range" min="0" max="10" step="0.1" value="4" class="slider" data-target="buyClosingPct">
+                </div>
+            </label>
+            <label class="field">
+                <span>Costs of selling home (% of sale price)</span>
+                <div class="input-group">
+                    <input id="sellClosingPct" type="number" min="0" max="10" step="0.1" value="6">
+                    <input type="range" min="0" max="10" step="0.1" value="6" class="slider" data-target="sellClosingPct">
+                </div>
+            </label>
+        </div>
+
+        <h4>Maintenance and fees</h4>
+        <div class="field fee-structure-field">
+            <span>Fee structure</span>
+            <div class="segmented-toggle" id="feeStructureToggle" role="group" aria-label="Fee Structure">
+                <button type="button" class="toggle-btn active" data-val="separate">Separate (Standard)</button>
+                <button type="button" class="toggle-btn" data-val="bundled">Bundled (NYC / Co-op)</button>
+            </div>
+            <input type="hidden" id="feeStructure" value="separate">
+        </div>
+
+        <div id="bundledNotice" class="bundled-info-banner" style="display:none">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <span><strong>NYC Bundled Mode:</strong> Monthly maintenance includes building property taxes, common charges, heat, and upkeep. Separate property tax is zeroed out to prevent double-counting.</span>
+        </div>
+
+        <div class="grid two-col">
+            <div id="feeSeparateContainer">
+                <label class="field">
+                    <span>Monthly common/HOA fees ($)</span>
+                    <div class="input-group">
+                        <input id="hoaMonthly" type="number" min="0" step="10" value="0">
+                        <input type="range" min="0" max="8000" step="10" value="0" class="slider" data-target="hoaMonthly">
+                    </div>
+                </label>
+            </div>
+
+            <div id="feeBundledContainer" style="display:none">
+                <label class="field">
+                    <span>Monthly bundled maintenance ($)</span>
+                    <div class="input-group">
+                        <input id="bundledMonthlyFee" type="number" min="0" step="25" value="1500">
+                        <input type="range" min="0" max="8000" step="25" value="1500" class="slider" data-target="bundledMonthlyFee">
+                    </div>
+                </label>
+            </div>
+
+            <label class="field">
+                <span id="feeGrowthLabel">Fee inflation / growth (%/yr)</span>
+                <div class="input-group">
+                    <input id="feeGrowthPct" type="number" min="0" max="15" step="0.1" value="3.0">
+                    <input type="range" min="0" max="15" step="0.1" value="3.0" class="slider" data-target="feeGrowthPct">
+                </div>
+            </label>
+
+            <label class="field">
+                <span id="hoaDeductibleLabel">Common fees deductible (%)</span>
+                <div class="input-group">
+                    <input id="hoaDeductiblePct" type="number" min="0" max="100" step="1" value="0">
+                    <input type="range" min="0" max="100" step="1" value="0" class="slider" data-target="hoaDeductiblePct">
+                </div>
+            </label>
+
+            <label class="field">
+                <span id="maintenanceLabel">Maintenance/renovation (% of home value/yr)</span>
+                <div class="input-group">
+                    <input id="maintenancePct" type="number" min="0" max="10" step="0.1" value="1.0">
+                    <input type="range" min="0" max="6" step="0.1" value="1.0" class="slider" data-target="maintenancePct">
+                </div>
+            </label>
+
+            <label class="field">
+                <span id="homeInsuranceLabel">Homeowner's insurance (% of home value/yr)</span>
+                <div class="input-group">
+                    <input id="homeInsurancePct" type="number" min="0" max="10" step="0.05" value="0.55">
+                    <input type="range" min="0" max="4" step="0.05" value="0.55" class="slider" data-target="homeInsurancePct">
+                </div>
+            </label>
+
+            <label class="field">
+                <span id="extraUtilitiesLabel">Extra monthly utilities ($)</span>
+                <div class="input-group">
+                    <input id="extraUtilitiesMonthly" type="number" min="0" step="10" value="100">
+                    <input type="range" min="0" max="2000" step="10" value="100" class="slider" data-target="extraUtilitiesMonthly">
+                </div>
+            </label>
+        </div>
+
+        <h4>Additional renting costs</h4>
+        <div class="grid two-col">
+            <label class="field">
+                <span>Security deposit ($ first year)</span>
+                <div class="input-group">
+                    <input id="securityDepositInitial" type="number" min="0" step="50" value="2000">
+                    <input type="range" min="0" max="12000" step="50" value="2000" class="slider" data-target="securityDepositInitial">
+                </div>
+            </label>
+            <label class="field">
+                <span>Broker's fee (% of annual rent)</span>
+                <div class="input-group">
+                    <input id="brokersFeePct" type="number" min="0" max="50" step="1" value="0">
+                    <input type="range" min="0" max="50" step="1" value="0" class="slider" data-target="brokersFeePct">
+                </div>
+            </label>
+            <label class="field">
+                <span>Renter's insurance ($ first year)</span>
+                <div class="input-group">
+                    <input id="rentersInsuranceInitial" type="number" min="0" step="25" value="240">
+                    <input type="range" min="0" max="1000" step="25" value="240" class="slider" data-target="rentersInsuranceInitial">
+                </div>
+            </label>
+        </div>
+    </section>
+
+    <section class="panel results">
+        <div class="results-header">
+            <div id="winnerLabel" class="headline accent">—</div>
+            <div id="difference" class="subhead accent">—</div>
+            <button id="shareBtnResults" class="btn btn-primary share-results-btn" type="button" title="Copy shareable link with this analysis">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                <span>Share this analysis</span>
+            </button>
+        </div>
+
+        <!-- Monthly Cash Flow Affordability Section -->
+        <div class="monthly-cashflow-section">
+            <div class="monthly-section-header">
+                <h3>Initial Monthly Cash Flow</h3>
+                <span class="monthly-badge">Today's dollars</span>
+            </div>
+
+            <div class="monthly-grid">
+                <div class="monthly-card buy-card">
+                    <div class="monthly-card-top">
+                        <span class="monthly-card-label">Buying</span>
+                        <span class="monthly-card-val" id="buyMonthlyGross">—</span>
+                    </div>
+                    <div class="monthly-card-net" id="buyMonthlyNet">—</div>
+                    <ul class="monthly-items" id="buyMonthlyBreakdown"></ul>
+                </div>
+
+                <div class="monthly-card rent-card">
+                    <div class="monthly-card-top">
+                        <span class="monthly-card-label">Renting</span>
+                        <span class="monthly-card-val" id="rentMonthlyGross">—</span>
+                    </div>
+                    <div class="monthly-card-net" id="rentMonthlyNet">Rent + insurance</div>
+                    <ul class="monthly-items" id="rentMonthlyBreakdown"></ul>
+                </div>
+            </div>
+
+            <div class="monthly-diff-pill" id="monthlyDiffBanner">—</div>
+        </div>
+
+        <div class="breakdown">
+            <h3>Buying breakdown</h3>
+            <ul id="buyBreakdown"></ul>
+
+            <h3>Renting breakdown</h3>
+            <ul id="rentBreakdown"></ul>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer container">
+
+</footer>
+
+<!-- Save Analysis Modal -->
+<div id="saveModal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="saveModalTitle">Save Analysis</h3>
+            <button type="button" class="modal-close-btn" data-close="saveModal" aria-label="Close modal">&times;</button>
+        </div>
+        <form id="saveAnalysisForm">
+            <div class="modal-body">
+                <label for="saveAnalysisName" class="modal-label">Name this analysis</label>
+                <input type="text" id="saveAnalysisName" class="modal-input" placeholder="e.g. 2BR Brooklyn Condo" maxlength="60" autocomplete="off" required>
+                <p class="modal-help">Saved to your browser's application storage.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close="saveModal">Cancel</button>
+                <button type="submit" id="confirmSaveBtn" class="btn btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Load Analyses Modal -->
+<div id="loadModal" class="modal-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="loadModalTitle">
+    <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+            <h3 id="loadModalTitle">Saved Analyses</h3>
+            <button type="button" class="modal-close-btn" data-close="loadModal" aria-label="Close modal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="savedAnalysesList" class="saved-analyses-list">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close="loadModal">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="./app.js"></script>
+</body>
+</html>
+
+
+

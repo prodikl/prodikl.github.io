@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mortgage Rate &amp; Purchasing Power Comparison Tool (Dec 2026)</title>
+    <style>
+        /* =====================================================================
+           Design System & Reset (Pure Embedded CSS — Zero External Dependencies)
+           ===================================================================== */
+        :root {
+            --bg-page: #f4f6f9;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-muted: #eef2f6;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+
+            --indigo-50: #eef2ff;
+            --indigo-100: #e0e7ff;
+            --indigo-500: #6366f1;
+            --indigo-600: #4f46e5;
+            --indigo-700: #4338ca;
+
+            --emerald-50: #ecfdf5;
+            --emerald-100: #d1fae5;
+            --emerald-500: #10b981;
+            --emerald-600: #059669;
+            --emerald-700: #047857;
+            --emerald-800: #065f46;
+
+            --amber-50: #fffbeb;
+            --amber-100: #fef3c7;
+            --amber-200: #fde68a;
+            --amber-400: #fbbf24;
+            --amber-500: #f59e0b;
+            --amber-600: #d97706;
+            --amber-700: #b45309;
+            --amber-800: #92400e;
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-full: 9999px;
+
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 12px 28px rgba(67, 56, 202, 0.22), 0 4px 10px rgba(15, 23, 42, 0.12);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .site-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 24px 0;
+        }
+
+        .header-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .badge-top {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            background: var(--indigo-50);
+            border: 1px solid var(--indigo-100);
+            color: var(--indigo-700);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--indigo-600);
+        }
+
+        .site-title {
+            font-size: clamp(22px, 3vw, 30px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .site-subtitle {
+            margin-top: 4px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .btn-reset {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-muted);
+            color: var(--text-primary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn-reset:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-reset:active {
+            transform: translateY(1px);
+        }
+
+        /* Main Content Stack */
+        .main-content {
+            padding: 28px 0 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Card Base */
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 18px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .panel-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Segmented Toggles */
+        .segmented {
+            display: inline-flex;
+            background: var(--bg-muted);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 3px;
+            gap: 2px;
+        }
+
+        .seg-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .seg-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .seg-btn.active {
+            background: #ffffff;
+            color: var(--text-primary);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+        }
+
+        .seg-btn-sm {
+            padding: 3px 9px;
+            font-size: 11px;
+        }
+
+        /* Controls Grid */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .controls-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .control-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .control-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .pill-indigo {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--indigo-700);
+            background: var(--indigo-50);
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+        }
+
+        .pill-emerald {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--emerald-700);
+            background: var(--emerald-50);
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+        }
+
+        /* Numeric Input Wrapper */
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-prefix,
+        .input-suffix {
+            position: absolute;
+            font-size: 14px;
+            font-weight: 600;
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .input-prefix {
+            left: 12px;
+        }
+
+        .input-suffix {
+            right: 12px;
+        }
+
+        .num-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 700;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .num-input:focus {
+            background: #ffffff;
+            border-color: var(--indigo-500);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .num-input.has-prefix {
+            padding-left: 28px;
+        }
+
+        .num-input.has-suffix {
+            padding-right: 30px;
+        }
+
+        .num-input.emerald:focus {
+            border-color: var(--emerald-500);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+        }
+
+        .num-input.amber {
+            border-color: var(--amber-200);
+            background: #ffffff;
+        }
+
+        .num-input.amber:focus {
+            border-color: var(--amber-500);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+        }
+
+        /* Hide number spinners */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        /* Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: var(--radius-full);
+            background: #cbd5e1;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--indigo-600);
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+            transition: transform 0.12s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--indigo-600);
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.35);
+        }
+
+        .slider-emerald::-webkit-slider-thumb {
+            background: var(--emerald-600) !important;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35) !important;
+        }
+        .slider-emerald::-moz-range-thumb {
+            background: var(--emerald-600) !important;
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35) !important;
+        }
+
+        .slider-amber::-webkit-slider-thumb {
+            background: var(--amber-600) !important;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35) !important;
+        }
+        .slider-amber::-moz-range-thumb {
+            background: var(--amber-600) !important;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35) !important;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        /* Preset Chips */
+        .preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .preset-chip {
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .preset-chip:hover {
+            border-color: var(--emerald-500);
+            color: var(--emerald-700);
+        }
+
+        .preset-chip.active {
+            background: var(--emerald-50);
+            border-color: var(--emerald-500);
+            color: var(--emerald-800);
+        }
+
+        /* Inflation Bar */
+        .inflation-bar {
+            margin-top: 22px;
+            padding: 18px 20px;
+            border-radius: var(--radius-md);
+            background: var(--amber-50);
+            border: 1px solid var(--amber-200);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .inflation-info {
+            max-width: 440px;
+        }
+
+        .inflation-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .inflation-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: var(--amber-100);
+            color: var(--amber-700);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .inflation-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .inflation-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 18px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        /* Custom Toggle Switch */
+        .switch-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .switch-input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-track {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            border-radius: var(--radius-full);
+            background: #cbd5e1;
+            transition: background 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .switch-track::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+        }
+
+        .switch-input:checked + .switch-track {
+            background: var(--amber-600);
+        }
+
+        .switch-input:checked + .switch-track::after {
+            transform: translateX(20px);
+        }
+
+        .inflation-slider-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 260px;
+            max-width: 100%;
+            transition: opacity 0.2s ease;
+        }
+
+        .inflation-slider-wrap.disabled {
+            opacity: 0.45;
+        }
+
+        .inflation-num-box {
+            width: 88px;
+            flex-shrink: 0;
+        }
+
+        /* 3-Column Grid for Cards & Charts */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 960px) {
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Comparison Cards */
+        .comp-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .comp-card.emerald-border {
+            border-color: var(--emerald-100);
+        }
+
+        .comp-card.highlight {
+            background: linear-gradient(145deg, #4f46e5 0%, #3730a3 55%, #1e1b4b 100%);
+            border: none;
+            color: #ffffff;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .rate-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--bg-muted);
+            color: var(--text-primary);
+        }
+
+        .rate-tag.emerald {
+            background: var(--emerald-50);
+            color: var(--emerald-700);
+        }
+
+        .rate-tag.glass {
+            background: rgba(255, 255, 255, 0.16);
+            color: #eef2ff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .dot-slate {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #475569;
+        }
+
+        .dot-emerald {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald-500);
+        }
+
+        .term-text {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .metric-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .metric-eyebrow.amber {
+            color: var(--amber-700);
+        }
+
+        .metric-eyebrow.light {
+            color: #c7d2fe;
+        }
+
+        .cpi-badge {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--amber-800);
+            background: var(--amber-100);
+            padding: 2px 8px;
+            border-radius: var(--radius-full);
+        }
+
+        .metric-value-row {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .metric-big {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.1;
+        }
+
+        .metric-big.emerald {
+            color: var(--emerald-700);
+        }
+
+        .metric-unit {
+            font-size: 14px;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+
+        .metric-note {
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .metric-note.light {
+            color: #e0e7ff;
+        }
+
+        .savings-chip {
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: var(--radius-sm);
+            background: var(--emerald-50);
+            border: 1px solid var(--emerald-100);
+            color: var(--emerald-800);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .eq-toggle {
+            display: inline-flex;
+            background: rgba(15, 23, 42, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 8px;
+            padding: 3px;
+            margin-bottom: 14px;
+        }
+
+        .eq-btn {
+            border: none;
+            background: transparent;
+            color: #e0e7ff;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .eq-btn.active {
+            background: #ffffff;
+            color: #312e81;
+        }
+
+        .card-divider {
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .card-divider.light {
+            border-top-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .detail-row.total {
+            padding-top: 10px;
+            border-top: 1px dashed var(--border);
+            font-weight: 700;
+        }
+
+        .detail-row.total.light {
+            border-top-color: rgba(255, 255, 255, 0.22);
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+        }
+
+        .detail-label.light {
+            color: #c7d2fe;
+        }
+
+        .gap-pill {
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(251, 191, 36, 0.2);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #fde68a;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Charts (Pure HTML/CSS Animated Bars) */
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .chart-body {
+            margin-top: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .bar-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+        }
+
+        .bar-track {
+            width: 100%;
+            height: 30px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 7px;
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            min-width: 0;
+        }
+
+        .bar-indigo {
+            background: linear-gradient(90deg, #4f46e5, #6366f1);
+        }
+
+        .bar-amber {
+            background: linear-gradient(90deg, #d97706, #fbbf24);
+        }
+
+        .bar-emerald {
+            background: linear-gradient(90deg, #059669, #34d399);
+        }
+
+        .bar-slate {
+            background: linear-gradient(90deg, #334155, #64748b);
+        }
+
+        .bar-gap {
+            background: repeating-linear-gradient(
+                    45deg,
+                    #fef3c7,
+                    #fef3c7 6px,
+                    #fde68a 6px,
+                    #fde68a 12px
+            );
+            border: 1px dashed #d97706;
+        }
+
+        .stacked-sub {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .chart-footer {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-swatch {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+
+        /* Footer */
+        .methodology {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .methodology strong {
+            color: var(--text-primary);
+        }
+
+        .formula {
+            display: inline-block;
+            padding: 2px 6px;
+            background: var(--bg-muted);
+            border-radius: 5px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            color: var(--text-primary);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+    <div class="container header-inner">
+        <div>
+            <div class="badge-top">
+                <span class="badge-dot"></span>
+                December 2026 U.S. Market Benchmarks
+            </div>
+            <h1 class="site-title">Mortgage Rate &amp; Purchasing Power Tool</h1>
+            <p class="site-subtitle">
+                Compare today's monthly payment against historical low rates, adjust for cumulative inflation, and see what home price buys that same payment today.
+            </p>
+        </div>
+        <button id="resetBtn" type="button" class="btn-reset">
+            &#8635; Reset Defaults
+        </button>
+    </div>
+</header>
+
+<main class="container main-content">
+
+    <!-- Inputs Panel -->
+    <section class="panel" aria-label="Scenario Inputs">
+        <div class="panel-header">
+            <div>
+                <h2 class="panel-title">Scenario Inputs</h2>
+                <p class="panel-desc">Principal &amp; Interest (P&amp;I) only for an apples-to-apples interest rate comparison.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:12px; font-weight:600; color:var(--text-muted);">Loan Term:</span>
+                <div class="segmented" role="group" aria-label="Loan Term">
+                    <button type="button" id="term30Btn" class="seg-btn active">30-Yr Fixed</button>
+                    <button type="button" id="term15Btn" class="seg-btn">15-Yr Fixed</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-grid">
+
+            <!-- Target Home Price -->
+            <div class="control-group">
+                <div class="control-label-row">
+                    <label for="homePriceInput" class="control-label">Target Home Price</label>
+                </div>
+                <div class="input-wrap">
+                    <span class="input-prefix">$</span>
+                    <input id="homePriceInput" type="number" class="num-input has-prefix" min="100000" max="3000000" step="5000" value="500000" />
+                </div>
+                <input id="homePriceSlider" type="range" min="100000" max="3000000" step="5000" value="500000" />
+                <div class="range-labels">
+                    <span>$100k</span>
+                    <span>$3.0M</span>
+                </div>
+            </div>
+
+            <!-- Down Payment -->
+            <div class="control-group">
+                <div class="control-label-row">
+                    <label for="downPaymentInput" class="control-label">Down Payment</label>
+                    <div class="segmented" role="group" aria-label="Down Payment Mode">
+                        <button type="button" id="dpPctBtn" class="seg-btn seg-btn-sm active">%</button>
+                        <button type="button" id="dpDolBtn" class="seg-btn seg-btn-sm">$</button>
+                    </div>
+                </div>
+                <div class="input-wrap">
+                    <span id="dpPrefix" class="input-prefix hidden">$</span>
+                    <input id="downPaymentInput" type="number" class="num-input has-suffix" min="0" max="80" step="1" value="20" />
+                    <span id="dpSuffix" class="input-suffix">%</span>
+                </div>
+                <input id="downPaymentSlider" type="range" min="0" max="60" step="1" value="20" />
+                <div class="range-labels">
+                    <span id="dpSecondaryLabel">Equals $100,000 down</span>
+                    <span id="dpRangeMax">60%</span>
+                </div>
+            </div>
+
+            <!-- Today's Mortgage Rate -->
+            <div class="control-group">
+                <div class="control-label-row">
+                    <label for="todayRateInput" class="control-label">Today's Rate</label>
+                    <span class="pill-indigo">Dec 2026 Avg</span>
+                </div>
+                <div class="input-wrap">
+                    <input id="todayRateInput" type="number" class="num-input has-suffix" min="2" max="12" step="0.01" value="7.21" />
+                    <span class="input-suffix">%</span>
+                </div>
+                <input id="todayRateSlider" type="range" min="2" max="12" step="0.01" value="7.21" />
+                <div class="range-labels">
+                    <span>2.00%</span>
+                    <span>12.00%</span>
+                </div>
+            </div>
+
+            <!-- Historical Low Rate -->
+            <div class="control-group">
+                <div class="control-label-row">
+                    <label for="histRateInput" class="control-label">Historical Low Rate</label>
+                    <span class="pill-emerald">Baseline</span>
+                </div>
+                <div class="input-wrap">
+                    <input id="histRateInput" type="number" class="num-input has-suffix emerald" min="1" max="10" step="0.01" value="2.96" />
+                    <span class="input-suffix">%</span>
+                </div>
+                <input id="histRateSlider" type="range" class="slider-emerald" min="1" max="10" step="0.01" value="2.96" />
+                <div class="preset-row">
+                    <button type="button" id="preset2021" class="preset-chip active" data-rate="2.96" data-inflation="24.0">2021 Avg (2.96%)</button>
+                    <button type="button" id="preset2020" class="preset-chip" data-rate="3.11" data-inflation="29.8">2020 Avg (3.11%)</button>
+                    <button type="button" id="preset2019" class="preset-chip" data-rate="3.94" data-inflation="30.8">2019 Avg (3.94%)</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Cumulative Inflation Adjustment Bar -->
+        <div class="inflation-bar">
+            <div class="inflation-info">
+                <div class="inflation-title">
+                    <span class="inflation-icon">&#8599;</span>
+                    Cumulative Inflation Since Low Rate
+                </div>
+                <p class="inflation-desc">
+                    Adjusts the historical monthly payment into today's 2026 dollars to reflect purchasing power changes. Clicking a preset year above automatically syncs its inflation value.
+                </p>
+            </div>
+
+            <div class="inflation-controls">
+                <label class="switch-label" for="inflationToggle">
+                    <input id="inflationToggle" type="checkbox" class="switch-input" checked />
+                    <span class="switch-track"></span>
+                    <span>Adjust Historical Payment for Inflation</span>
+                </label>
+
+                <div id="inflationSliderWrap" class="inflation-slider-wrap">
+                    <input id="inflationSlider" type="range" class="slider-amber" min="0" max="50" step="0.1" value="24.0" />
+                    <div class="input-wrap inflation-num-box">
+                        <input id="inflationInput" type="number" class="num-input has-suffix amber" min="0" max="100" step="0.1" value="24.0" />
+                        <span class="input-suffix">%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3 Side-by-Side Comparison Cards -->
+    <section class="grid-3" aria-label="Comparison Summary">
+
+        <!-- Card 1: Today's Rate -->
+        <article class="comp-card">
+            <div>
+                <div class="card-top-row">
+                    <span class="rate-tag"><span class="dot-slate"></span> Today's Rate (<span id="card1RateLabel">7.21%</span>)</span>
+                    <span id="card1TermLabel" class="term-text">30-yr fixed</span>
+                </div>
+                <p class="metric-eyebrow">Monthly P&amp;I Payment</p>
+                <div class="metric-value-row">
+                    <span id="card1Monthly" class="metric-big">$2,718</span>
+                    <span class="metric-unit">/mo</span>
+                </div>
+                <p class="metric-note">
+                    For a <strong id="card1TargetPrice">$500,000</strong> home at today's rate.
+                </p>
+            </div>
+
+            <div class="card-divider">
+                <div class="detail-row">
+                    <span class="detail-label">Loan Amount</span>
+                    <strong id="card1LoanAmt">$400,000</strong>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Total Interest Paid</span>
+                    <strong id="card1TotalInterest">$578,434</strong>
+                </div>
+                <div class="detail-row total">
+                    <span>Total P&amp;I Cost</span>
+                    <span id="card1TotalCost">$978,434</span>
+                </div>
+            </div>
+        </article>
+
+        <!-- Card 2: Historical Low Rate -->
+        <article class="comp-card emerald-border">
+            <div>
+                <div class="card-top-row">
+                    <span class="rate-tag emerald"><span class="dot-emerald"></span> Historical Low (<span id="card2RateLabel">2.96%</span>)</span>
+                    <span id="card2TermLabel" class="term-text">30-yr fixed</span>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <p id="card2PrimaryLabel" class="metric-eyebrow amber">Inflation-Adjusted (2026 $)</p>
+                    <span id="card2CpiBadge" class="cpi-badge">+24.0% CPI</span>
+                </div>
+                <div class="metric-value-row">
+                    <span id="card2Monthly" class="metric-big emerald">$2,081</span>
+                    <span class="metric-unit">/mo</span>
+                </div>
+                <p id="card2SecondaryLine" class="metric-note">
+                    Nominal payment in old dollars: <strong>$1,678/mo</strong>
+                </p>
+                <div id="card2SavingsChip" class="savings-chip">
+                    &#8595; $637/mo less than today
+                </div>
+            </div>
+
+            <div class="card-divider">
+                <div class="detail-row">
+                    <span class="detail-label">Loan Amount</span>
+                    <strong id="card2LoanAmt">$400,000</strong>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Total Interest (Nominal)</span>
+                    <strong id="card2TotalInterest" style="color:var(--emerald-700);">$204,043</strong>
+                </div>
+                <div class="detail-row total">
+                    <span>Interest Saved vs. Today</span>
+                    <span id="card2InterestSaved" style="color:var(--emerald-700);">$374,391</span>
+                </div>
+            </div>
+        </article>
+
+        <!-- Card 3: Equivalent Home Price Today -->
+        <article class="comp-card highlight">
+            <div>
+                <div class="card-top-row">
+                    <span class="rate-tag glass">Equivalent Home Price Today</span>
+                </div>
+                <div class="eq-toggle" role="group" aria-label="Down Payment Assumption">
+                    <button type="button" id="eqPctBtn" class="eq-btn active">Keep DP %</button>
+                    <button type="button" id="eqDolBtn" class="eq-btn">Keep DP $</button>
+                </div>
+                <p class="metric-eyebrow light">Buying Power for Same Payment</p>
+                <div class="metric-value-row">
+                    <span id="card3EqPrice" class="metric-big">$382,736</span>
+                </div>
+                <p class="metric-note light">
+                    Matches the <strong id="card3MatchedPayment">$2,081/mo</strong> <span id="card3PaymentType">inflation-adjusted</span> payment at <strong id="card3TodayRate">7.21%</strong>.
+                </p>
+            </div>
+
+            <div class="card-divider light">
+                <div class="detail-row">
+                    <span class="detail-label light">Purchasing Power Gap</span>
+                    <strong id="card3GapDollar" style="color:#fde68a;">-$117,264</strong>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label light">Purchasing Power Change</span>
+                    <span id="card3GapPct" class="gap-pill">-23.5%</span>
+                </div>
+                <div class="detail-row total light">
+                    <span id="card3DpNote" style="color:#c7d2fe; font-weight:500;">Down Payment (20.0%):</span>
+                    <span id="card3DpAmt">$76,547</span>
+                </div>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- Pure CSS/HTML Animated Visualizations -->
+    <section class="grid-3" aria-label="Visual Charts">
+
+        <!-- Chart 1: Monthly P&I Payment -->
+        <div class="chart-card">
+            <div>
+                <h3 class="panel-title">Monthly P&amp;I Payment</h3>
+                <p class="panel-desc">Today vs. Historical Inflation-Adjusted vs. Nominal</p>
+            </div>
+
+            <div class="chart-body">
+                <div>
+                    <div class="bar-item-header">
+                        <span>Today (<span id="c1TodayRate">7.21%</span>)</span>
+                        <strong id="c1TodayVal" style="color:var(--text-primary);">$2,718/mo</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div id="c1TodayBar" class="bar-fill bar-indigo" style="width:100%;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="bar-item-header">
+                        <span>Historical Adj. (<span id="c1InfPct">+24.0%</span> CPI)</span>
+                        <strong id="c1AdjVal" style="color:var(--amber-700);">$2,081/mo</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div id="c1AdjBar" class="bar-fill bar-amber" style="width:76%;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="bar-item-header">
+                        <span>Historical Nominal (<span id="c1HistRate">2.96%</span>)</span>
+                        <strong id="c1NomVal" style="color:var(--emerald-700);">$1,678/mo</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div id="c1NomBar" class="bar-fill bar-emerald" style="width:62%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-footer">
+                <span id="c1DiffLabel" style="color:var(--text-muted);">Gap vs. Inflation-Adjusted</span>
+                <span id="c1DiffBadge" class="pill-indigo">+$637/mo</span>
+            </div>
+        </div>
+
+        <!-- Chart 2: Home Price Purchasing Power -->
+        <div class="chart-card">
+            <div>
+                <h3 class="panel-title">Home Price Purchasing Power</h3>
+                <p class="panel-desc">What the same monthly payment buys</p>
+            </div>
+
+            <div class="chart-body">
+                <div>
+                    <div class="bar-item-header">
+                        <span>Target Home Price</span>
+                        <strong id="c2TargetVal" style="color:var(--text-primary);">$500,000</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div id="c2TargetBar" class="bar-fill bar-slate" style="width:100%;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="bar-item-header">
+                        <span>Equivalent Price Today</span>
+                        <strong id="c2EqVal" style="color:var(--indigo-700);">$382,736</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div id="c2EqBar" class="bar-fill bar-indigo" style="width:76%;"></div>
+                        <div id="c2GapBar" class="bar-fill bar-gap" style="width:24%;" title="Purchasing Power Gap"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-footer">
+                <span style="color:var(--text-muted);">Dollar Gap (Power Diff)</span>
+                <span id="c2GapBadge" class="cpi-badge">-$117,264</span>
+            </div>
+        </div>
+
+        <!-- Chart 3: Total Cost Over Loan Term -->
+        <div class="chart-card">
+            <div>
+                <h3 class="panel-title">Total Cost Over Loan Term</h3>
+                <p class="panel-desc">Principal vs. Total Interest (<span id="c3TermLabel">30 Years</span>)</p>
+            </div>
+
+            <div class="chart-body">
+                <div>
+                    <div class="bar-item-header">
+                        <span>Today (<span id="c3TodayRate">7.21%</span>)</span>
+                        <strong id="c3TodayTotal" style="color:var(--text-primary);">$978,434</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div id="c3TodayPrinBar" class="bar-fill bar-slate" style="width:41%;" title="Principal"></div>
+                        <div id="c3TodayIntBar" class="bar-fill bar-indigo" style="width:59%;" title="Total Interest"></div>
+                    </div>
+                    <div class="stacked-sub">
+                        <span>Principal: <strong id="c3TodayPrinVal">$400k</strong></span>
+                        <span>Interest: <strong id="c3TodayIntVal" style="color:var(--indigo-600);">$578k</strong></span>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="bar-item-header">
+                        <span>Historical (<span id="c3HistRate">2.96%</span>)</span>
+                        <strong id="c3HistTotal" style="color:var(--emerald-700);">$604,043</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div id="c3HistPrinBar" class="bar-fill bar-slate" style="width:41%;" title="Principal"></div>
+                        <div id="c3HistIntBar" class="bar-fill bar-emerald" style="width:21%;" title="Total Interest"></div>
+                    </div>
+                    <div class="stacked-sub">
+                        <span>Principal: <strong id="c3HistPrinVal">$400k</strong></span>
+                        <span>Interest: <strong id="c3HistIntVal" style="color:var(--emerald-600);">$204k</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-footer">
+                <div class="legend-row">
+                    <span class="legend-item"><span class="legend-swatch" style="background:#475569;"></span>Principal</span>
+                    <span class="legend-item"><span class="legend-swatch" style="background:#4f46e5;"></span>Int. (Today)</span>
+                    <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Int. (Hist.)</span>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Methodology -->
+    <footer class="methodology">
+        <p>
+            <strong>Methodology &amp; Rate Benchmarks:</strong> All figures reflect <strong>Principal &amp; Interest (P&amp;I)</strong> only using standard fixed-rate amortization:
+            <span class="formula">M = P * [r(1+r)^n] / [(1+r)^n - 1]</span>. Property taxes, insurance, HOA dues, and PMI are excluded to isolate the impact of interest rates and inflation.
+        </p>
+        <p style="margin-top:6px;">
+            <strong>Defaults:</strong> Today's rate defaults to <strong>7.21%</strong> (Dec 2026 U.S. 30-year fixed average). Historical presets reflect Freddie Mac annual averages: <strong>2021 (2.96%, ~24.0% CPI)</strong>, <strong>2020 (3.11%, ~29.8% CPI)</strong>, and <strong>2019 (3.94%, ~30.8% CPI)</strong>.
+        </p>
+    </footer>
+
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        'use strict';
+
+        // Application State
+        const state = {
+            homePrice: 500000,
+            dpMode: 'percent',      // 'percent' | 'dollar'
+            dpPercent: 20,
+            dpDollar: 100000,
+            termYears: 30,          // 30 | 15
+            todayRate: 7.21,
+            histRate: 2.96,
+            inflationPct: 24.0,
+            adjustInflation: true,
+            eqMode: 'percent'       // 'percent' | 'dollar'
+        };
+
+        // Helper to safely retrieve DOM elements
+        function getEl(id) {
+            return document.getElementById(id);
+        }
+
+        // Formatting helpers
+        function fmtCurrency(val) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                maximumFractionDigits: 0
+            }).format(Math.round(val));
+        }
+
+        function fmtCompact(val) {
+            if (Math.abs(val) >= 1000000) {
+                return '$' + (val / 1000000).toFixed(2) + 'M';
+            }
+            return '$' + Math.round(val / 1000) + 'k';
+        }
+
+        function fmtRate(val) {
+            return Number(val).toFixed(2) + '%';
+        }
+
+        // Standard Fixed-Rate Amortization Formula
+        function calcMonthlyPayment(principal, annualRatePct, years) {
+            if (principal <= 0) return 0;
+            const n = years * 12;
+            if (annualRatePct <= 0) return principal / n;
+            const r = annualRatePct / 100 / 12;
+            const factor = Math.pow(1 + r, n);
+            return principal * ((r * factor) / (factor - 1));
+        }
+
+        // Inverse Formula: Max Loan Principal for a target Monthly P&I Payment
+        function calcMaxLoanFromPayment(monthlyPayment, annualRatePct, years) {
+            if (monthlyPayment <= 0) return 0;
+            const n = years * 12;
+            if (annualRatePct <= 0) return monthlyPayment * n;
+            const r = annualRatePct / 100 / 12;
+            const factor = Math.pow(1 + r, n);
+            return monthlyPayment * ((factor - 1) / (r * factor));
+        }
+
+        // Safely set textContent on an element
+        function setText(id, text) {
+            const el = getEl(id);
+            if (el) el.textContent = text;
+        }
+
+        // Safely set width % on a bar element
+        function setWidth(id, pct) {
+            const el = getEl(id);
+            if (el) {
+                const clamped = Math.max(0, Math.min(100, pct));
+                el.style.width = clamped.toFixed(1) + '%';
+            }
+        }
+
+        // Sync Down Payment UI labels/limits based on current mode
+        function syncDownPaymentUI(skipInputOverwrite) {
+            const dpPrefix = getEl('dpPrefix');
+            const dpSuffix = getEl('dpSuffix');
+            const dpInput = getEl('downPaymentInput');
+            const dpSlider = getEl('downPaymentSlider');
+            const dpRangeMax = getEl('dpRangeMax');
+            const dpSecondary = getEl('dpSecondaryLabel');
+
+            if (!dpInput || !dpSlider) return;
+
+            if (state.dpMode === 'percent') {
+                if (dpPrefix) dpPrefix.classList.add('hidden');
+                if (dpSuffix) dpSuffix.classList.remove('hidden');
+                dpInput.classList.remove('has-prefix');
+                dpInput.classList.add('has-suffix');
+                dpInput.min = '0';
+                dpInput.max = '80';
+                dpInput.step = '1';
+                if (!skipInputOverwrite) dpInput.value = String(Number(state.dpPercent.toFixed(1)));
+                dpSlider.min = '0';
+                dpSlider.max = '60';
+                dpSlider.step = '1';
+                dpSlider.value = String(Math.min(60, Math.max(0, state.dpPercent)));
+                if (dpRangeMax) dpRangeMax.textContent = '60%';
+                const dol = state.homePrice * (state.dpPercent / 100);
+                if (dpSecondary) dpSecondary.textContent = 'Equals ' + fmtCurrency(dol) + ' down';
+            } else {
+                if (dpPrefix) dpPrefix.classList.remove('hidden');
+                if (dpSuffix) dpSuffix.classList.add('hidden');
+                dpInput.classList.add('has-prefix');
+                dpInput.classList.remove('has-suffix');
+                const maxInput = Math.round(state.homePrice * 0.8);
+                const maxSlider = Math.round(state.homePrice * 0.6);
+                dpInput.min = '0';
+                dpInput.max = String(maxInput);
+                dpInput.step = '5000';
+                if (!skipInputOverwrite) dpInput.value = String(Math.round(state.dpDollar));
+                dpSlider.min = '0';
+                dpSlider.max = String(maxSlider);
+                dpSlider.step = '5000';
+                dpSlider.value = String(Math.min(maxSlider, Math.max(0, Math.round(state.dpDollar))));
+                if (dpRangeMax) dpRangeMax.textContent = fmtCompact(maxSlider);
+                const pct = state.homePrice > 0 ? (state.dpDollar / state.homePrice) * 100 : 0;
+                if (dpSecondary) dpSecondary.textContent = 'Equals ' + pct.toFixed(1) + '% down';
+            }
+        }
+
+        // Highlight matching historical preset chip
+        function updatePresetChips() {
+            const chips = document.querySelectorAll('.preset-chip');
+            chips.forEach(function (chip) {
+                const chipRate = parseFloat(chip.getAttribute('data-rate'));
+                if (Math.abs(chipRate - state.histRate) < 0.005) {
+                    chip.classList.add('active');
+                } else {
+                    chip.classList.remove('active');
+                }
+            });
+        }
+
+        // Main Calculation & DOM Update Routine
+        function updateCalculations(skipDpInputOverwrite) {
+            const homePrice = Math.max(0, state.homePrice);
+            const dpAmt = state.dpMode === 'percent'
+                ? homePrice * (state.dpPercent / 100)
+                : Math.min(homePrice, state.dpDollar);
+            const dpPct = homePrice > 0 ? dpAmt / homePrice : 0;
+            const loanAmt = Math.max(0, homePrice - dpAmt);
+            const totalMonths = state.termYears * 12;
+
+            // Monthly P&I Payments
+            const todayMonthly = calcMonthlyPayment(loanAmt, state.todayRate, state.termYears);
+            const histNomMonthly = calcMonthlyPayment(loanAmt, state.histRate, state.termYears);
+            const histAdjMonthly = histNomMonthly * (1 + state.inflationPct / 100);
+            const matchedMonthly = state.adjustInflation ? histAdjMonthly : histNomMonthly;
+
+            // Lifetime Totals (Nominal)
+            const todayTotalCost = todayMonthly * totalMonths;
+            const todayTotalInterest = Math.max(0, todayTotalCost - loanAmt);
+            const histTotalCost = histNomMonthly * totalMonths;
+            const histTotalInterest = Math.max(0, histTotalCost - loanAmt);
+
+            const monthlyDiff = todayMonthly - matchedMonthly;
+            const interestDiff = todayTotalInterest - histTotalInterest;
+
+            // Equivalent Home Price Today
+            const eqLoanToday = calcMaxLoanFromPayment(matchedMonthly, state.todayRate, state.termYears);
+            let eqHomePrice = 0;
+            let eqDownPayment = 0;
+            if (state.eqMode === 'percent') {
+                const denom = Math.max(0.05, 1 - dpPct);
+                eqHomePrice = eqLoanToday / denom;
+                eqDownPayment = eqHomePrice * dpPct;
+            } else {
+                eqHomePrice = eqLoanToday + dpAmt;
+                eqDownPayment = dpAmt;
+            }
+
+            const powerGapDollar = eqHomePrice - homePrice;
+            const powerGapPct = homePrice > 0 ? (powerGapDollar / homePrice) * 100 : 0;
+            const gapSign = powerGapDollar >= 0 ? '+' : '-';
+
+            // Card 1: Today's Rate
+            setText('card1RateLabel', fmtRate(state.todayRate));
+            setText('card1TermLabel', state.termYears + '-yr fixed');
+            setText('card1Monthly', fmtCurrency(todayMonthly));
+            setText('card1TargetPrice', fmtCurrency(homePrice));
+            setText('card1LoanAmt', fmtCurrency(loanAmt));
+            setText('card1TotalInterest', fmtCurrency(todayTotalInterest));
+            setText('card1TotalCost', fmtCurrency(todayTotalCost));
+
+            // Card 2: Historical Low Rate
+            setText('card2RateLabel', fmtRate(state.histRate));
+            setText('card2TermLabel', state.termYears + '-yr fixed');
+            const c2Label = getEl('card2PrimaryLabel');
+            const c2Badge = getEl('card2CpiBadge');
+            const c2Secondary = getEl('card2SecondaryLine');
+
+            if (state.adjustInflation) {
+                if (c2Label) {
+                    c2Label.textContent = 'Inflation-Adjusted (2026 $)';
+                    c2Label.className = 'metric-eyebrow amber';
+                }
+                if (c2Badge) {
+                    c2Badge.textContent = '+' + state.inflationPct.toFixed(1) + '% CPI';
+                    c2Badge.classList.remove('hidden');
+                }
+                setText('card2Monthly', fmtCurrency(histAdjMonthly));
+                if (c2Secondary) {
+                    c2Secondary.innerHTML = 'Nominal payment in old dollars: <strong>' + fmtCurrency(histNomMonthly) + '/mo</strong>';
+                }
+            } else {
+                if (c2Label) {
+                    c2Label.textContent = 'Nominal Monthly P&I';
+                    c2Label.className = 'metric-eyebrow';
+                }
+                if (c2Badge) c2Badge.classList.add('hidden');
+                setText('card2Monthly', fmtCurrency(histNomMonthly));
+                if (c2Secondary) {
+                    c2Secondary.innerHTML = 'Inflation-adjusted (2026 $): <strong style="color:var(--amber-700);">' + fmtCurrency(histAdjMonthly) + '/mo</strong>';
+                }
+            }
+
+            const savingsChip = getEl('card2SavingsChip');
+            if (savingsChip) {
+                if (monthlyDiff >= 0) {
+                    savingsChip.innerHTML = '&#8595; ' + fmtCurrency(monthlyDiff) + '/mo less than today';
+                } else {
+                    savingsChip.innerHTML = '&#8593; ' + fmtCurrency(Math.abs(monthlyDiff)) + '/mo more than today';
+                }
+            }
+
+            setText('card2LoanAmt', fmtCurrency(loanAmt));
+            setText('card2TotalInterest', fmtCurrency(histTotalInterest));
+            setText('card2InterestSaved', (interestDiff >= 0 ? '' : '-') + fmtCurrency(Math.abs(interestDiff)));
+
+            // Card 3: Equivalent Home Price Today
+            setText('card3EqPrice', fmtCurrency(eqHomePrice));
+            setText('card3MatchedPayment', fmtCurrency(matchedMonthly) + '/mo');
+            setText('card3PaymentType', state.adjustInflation ? 'inflation-adjusted' : 'nominal');
+            setText('card3TodayRate', fmtRate(state.todayRate));
+            setText('card3GapDollar', gapSign + fmtCurrency(Math.abs(powerGapDollar)));
+            setText('card3GapPct', (powerGapPct >= 0 ? '+' : '') + powerGapPct.toFixed(1) + '%');
+            setText('card3DpNote', state.eqMode === 'percent'
+                ? 'Down Payment (' + (dpPct * 100).toFixed(1) + '%):'
+                : 'Fixed Down Payment ($):');
+            setText('card3DpAmt', fmtCurrency(eqDownPayment));
+
+            // Inflation slider dim toggle
+            const infWrap = getEl('inflationSliderWrap');
+            if (infWrap) infWrap.classList.toggle('disabled', !state.adjustInflation);
+
+            // Chart 1: Monthly P&I Payment
+            const maxMonthly = Math.max(todayMonthly, histAdjMonthly, histNomMonthly, 1);
+            setText('c1TodayRate', fmtRate(state.todayRate));
+            setText('c1InfPct', '+' + state.inflationPct.toFixed(1) + '%');
+            setText('c1HistRate', fmtRate(state.histRate));
+            setText('c1TodayVal', fmtCurrency(todayMonthly) + '/mo');
+            setText('c1AdjVal', fmtCurrency(histAdjMonthly) + '/mo');
+            setText('c1NomVal', fmtCurrency(histNomMonthly) + '/mo');
+            setWidth('c1TodayBar', (todayMonthly / maxMonthly) * 100);
+            setWidth('c1AdjBar', (histAdjMonthly / maxMonthly) * 100);
+            setWidth('c1NomBar', (histNomMonthly / maxMonthly) * 100);
+            setText('c1DiffLabel', state.adjustInflation ? 'Gap vs. Inflation-Adjusted' : 'Gap vs. Nominal Payment');
+            setText('c1DiffBadge', (monthlyDiff >= 0 ? '+' : '-') + fmtCurrency(Math.abs(monthlyDiff)) + '/mo');
+
+            // Chart 2: Purchasing Power
+            const maxPrice = Math.max(homePrice, eqHomePrice, 1);
+            const targetPct = (homePrice / maxPrice) * 100;
+            const eqPct = (eqHomePrice / maxPrice) * 100;
+            const gapPct = Math.max(0, targetPct - eqPct);
+            setText('c2TargetVal', fmtCurrency(homePrice));
+            setText('c2EqVal', fmtCurrency(eqHomePrice));
+            setWidth('c2TargetBar', targetPct);
+            setWidth('c2EqBar', eqPct);
+            const c2GapBar = getEl('c2GapBar');
+            if (c2GapBar) {
+                c2GapBar.style.display = gapPct > 0.5 ? 'block' : 'none';
+                c2GapBar.style.width = gapPct.toFixed(1) + '%';
+            }
+            setText('c2GapBadge', gapSign + fmtCurrency(Math.abs(powerGapDollar)));
+
+            // Chart 3: Total Cost Over Loan Term
+            const maxTotal = Math.max(todayTotalCost, histTotalCost, 1);
+            setText('c3TermLabel', state.termYears + ' Years');
+            setText('c3TodayRate', fmtRate(state.todayRate));
+            setText('c3HistRate', fmtRate(state.histRate));
+            setText('c3TodayTotal', fmtCurrency(todayTotalCost));
+            setText('c3HistTotal', fmtCurrency(histTotalCost));
+            setText('c3TodayPrinVal', fmtCompact(loanAmt));
+            setText('c3TodayIntVal', fmtCompact(todayTotalInterest));
+            setText('c3HistPrinVal', fmtCompact(loanAmt));
+            setText('c3HistIntVal', fmtCompact(histTotalInterest));
+            setWidth('c3TodayPrinBar', (loanAmt / maxTotal) * 100);
+            setWidth('c3TodayIntBar', (todayTotalInterest / maxTotal) * 100);
+            setWidth('c3HistPrinBar', (loanAmt / maxTotal) * 100);
+            setWidth('c3HistIntBar', (histTotalInterest / maxTotal) * 100);
+
+            syncDownPaymentUI(Boolean(skipDpInputOverwrite));
+            updatePresetChips();
+        }
+
+        // -----------------------------------------------------------------
+        // Event Listeners (with safe null checks)
+        // -----------------------------------------------------------------
+
+        // Home Price
+        const homePriceInput = getEl('homePriceInput');
+        const homePriceSlider = getEl('homePriceSlider');
+        if (homePriceInput && homePriceSlider) {
+            homePriceInput.addEventListener('input', function () {
+                const val = parseFloat(homePriceInput.value);
+                if (!isNaN(val) && val >= 0) {
+                    state.homePrice = val;
+                    homePriceSlider.value = String(Math.min(3000000, Math.max(100000, val)));
+                    updateCalculations(false);
+                }
+            });
+            homePriceSlider.addEventListener('input', function () {
+                const val = parseFloat(homePriceSlider.value);
+                if (!isNaN(val)) {
+                    state.homePrice = val;
+                    homePriceInput.value = String(val);
+                    updateCalculations(false);
+                }
+            });
+        }
+
+        // Down Payment Mode Toggle
+        const dpPctBtn = getEl('dpPctBtn');
+        const dpDolBtn = getEl('dpDolBtn');
+        if (dpPctBtn && dpDolBtn) {
+            dpPctBtn.addEventListener('click', function () {
+                if (state.dpMode === 'percent') return;
+                state.dpPercent = state.homePrice > 0 ? (state.dpDollar / state.homePrice) * 100 : 20;
+                state.dpMode = 'percent';
+                dpPctBtn.classList.add('active');
+                dpDolBtn.classList.remove('active');
+                updateCalculations(false);
+            });
+            dpDolBtn.addEventListener('click', function () {
+                if (state.dpMode === 'dollar') return;
+                state.dpDollar = Math.round(state.homePrice * (state.dpPercent / 100));
+                state.dpMode = 'dollar';
+                dpDolBtn.classList.add('active');
+                dpPctBtn.classList.remove('active');
+                updateCalculations(false);
+            });
+        }
+
+        // Down Payment Input & Slider
+        const dpInput = getEl('downPaymentInput');
+        const dpSlider = getEl('downPaymentSlider');
+        if (dpInput && dpSlider) {
+            dpInput.addEventListener('input', function () {
+                const val = parseFloat(dpInput.value);
+                if (!isNaN(val) && val >= 0) {
+                    if (state.dpMode === 'percent') {
+                        state.dpPercent = Math.min(80, val);
+                        dpSlider.value = String(Math.min(60, state.dpPercent));
+                    } else {
+                        state.dpDollar = Math.min(state.homePrice * 0.8, val);
+                        dpSlider.value = String(Math.min(state.homePrice * 0.6, state.dpDollar));
+                    }
+                    updateCalculations(true);
+                }
+            });
+            dpSlider.addEventListener('input', function () {
+                const val = parseFloat(dpSlider.value);
+                if (!isNaN(val)) {
+                    if (state.dpMode === 'percent') {
+                        state.dpPercent = val;
+                    } else {
+                        state.dpDollar = val;
+                    }
+                    updateCalculations(false);
+                }
+            });
+        }
+
+        // Loan Term Toggle
+        const term30Btn = getEl('term30Btn');
+        const term15Btn = getEl('term15Btn');
+        if (term30Btn && term15Btn) {
+            term30Btn.addEventListener('click', function () {
+                state.termYears = 30;
+                term30Btn.classList.add('active');
+                term15Btn.classList.remove('active');
+                updateCalculations(false);
+            });
+            term15Btn.addEventListener('click', function () {
+                state.termYears = 15;
+                term15Btn.classList.add('active');
+                term30Btn.classList.remove('active');
+                updateCalculations(false);
+            });
+        }
+
+        // Today's Rate
+        const todayRateInput = getEl('todayRateInput');
+        const todayRateSlider = getEl('todayRateSlider');
+        if (todayRateInput && todayRateSlider) {
+            todayRateInput.addEventListener('input', function () {
+                const val = parseFloat(todayRateInput.value);
+                if (!isNaN(val) && val >= 0) {
+                    state.todayRate = Math.min(20, val);
+                    todayRateSlider.value = String(Math.min(12, Math.max(2, state.todayRate)));
+                    updateCalculations(false);
+                }
+            });
+            todayRateSlider.addEventListener('input', function () {
+                const val = parseFloat(todayRateSlider.value);
+                if (!isNaN(val)) {
+                    state.todayRate = val;
+                    todayRateInput.value = val.toFixed(2);
+                    updateCalculations(false);
+                }
+            });
+        }
+
+        // Historical Low Rate
+        const histRateInput = getEl('histRateInput');
+        const histRateSlider = getEl('histRateSlider');
+        if (histRateInput && histRateSlider) {
+            histRateInput.addEventListener('input', function () {
+                const val = parseFloat(histRateInput.value);
+                if (!isNaN(val) && val >= 0) {
+                    state.histRate = Math.min(20, val);
+                    histRateSlider.value = String(Math.min(10, Math.max(1, state.histRate)));
+                    updateCalculations(false);
+                }
+            });
+            histRateSlider.addEventListener('input', function () {
+                const val = parseFloat(histRateSlider.value);
+                if (!isNaN(val)) {
+                    state.histRate = val;
+                    histRateInput.value = val.toFixed(2);
+                    updateCalculations(false);
+                }
+            });
+        }
+
+        // Historical Preset Chips (Sync BOTH Rate & Cumulative Inflation)
+        const presetChips = document.querySelectorAll('.preset-chip');
+        const inflationInput = getEl('inflationInput');
+        const inflationSlider = getEl('inflationSlider');
+        presetChips.forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                const r = parseFloat(chip.getAttribute('data-rate'));
+                const inf = parseFloat(chip.getAttribute('data-inflation'));
+                if (!isNaN(r) && !isNaN(inf)) {
+                    state.histRate = r;
+                    state.inflationPct = inf;
+                    if (histRateInput) histRateInput.value = r.toFixed(2);
+                    if (histRateSlider) histRateSlider.value = String(r);
+                    if (inflationInput) inflationInput.value = inf.toFixed(1);
+                    if (inflationSlider) inflationSlider.value = String(inf);
+                    updateCalculations(false);
+                }
+            });
+        });
+
+        // Inflation Toggle Switch & Controls
+        const inflationToggle = getEl('inflationToggle');
+        if (inflationToggle) {
+            inflationToggle.addEventListener('change', function () {
+                state.adjustInflation = inflationToggle.checked;
+                updateCalculations(false);
+            });
+        }
+
+        if (inflationInput && inflationSlider) {
+            inflationInput.addEventListener('input', function () {
+                const val = parseFloat(inflationInput.value);
+                if (!isNaN(val) && val >= 0) {
+                    state.inflationPct = Math.min(100, val);
+                    inflationSlider.value = String(Math.min(50, state.inflationPct));
+                    updateCalculations(false);
+                }
+            });
+            inflationSlider.addEventListener('input', function () {
+                const val = parseFloat(inflationSlider.value);
+                if (!isNaN(val)) {
+                    state.inflationPct = val;
+                    inflationInput.value = val.toFixed(1);
+                    updateCalculations(false);
+                }
+            });
+        }
+
+        // Equivalent Home Price DP Assumption Toggle
+        const eqPctBtn = getEl('eqPctBtn');
+        const eqDolBtn = getEl('eqDolBtn');
+        if (eqPctBtn && eqDolBtn) {
+            eqPctBtn.addEventListener('click', function () {
+                state.eqMode = 'percent';
+                eqPctBtn.classList.add('active');
+                eqDolBtn.classList.remove('active');
+                updateCalculations(false);
+            });
+            eqDolBtn.addEventListener('click', function () {
+                state.eqMode = 'dollar';
+                eqDolBtn.classList.add('active');
+                eqPctBtn.classList.remove('active');
+                updateCalculations(false);
+            });
+        }
+
+        // Reset Defaults Button
+        const resetBtn = getEl('resetBtn');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+                state.homePrice = 500000;
+                state.dpMode = 'percent';
+                state.dpPercent = 20;
+                state.dpDollar = 100000;
+                state.termYears = 30;
+                state.todayRate = 7.21;
+                state.histRate = 2.96;
+                state.inflationPct = 24.0;
+                state.adjustInflation = true;
+                state.eqMode = 'percent';
+
+                if (homePriceInput) homePriceInput.value = '500000';
+                if (homePriceSlider) homePriceSlider.value = '500000';
+                if (todayRateInput) todayRateInput.value = '7.21';
+                if (todayRateSlider) todayRateSlider.value = '7.21';
+                if (histRateInput) histRateInput.value = '2.96';
+                if (histRateSlider) histRateSlider.value = '2.96';
+                if (inflationInput) inflationInput.value = '24.0';
+                if (inflationSlider) inflationSlider.value = '24.0';
+                if (inflationToggle) inflationToggle.checked = true;
+
+                if (dpPctBtn && dpDolBtn) {
+                    dpPctBtn.classList.add('active');
+                    dpDolBtn.classList.remove('active');
+                }
+                if (term30Btn && term15Btn) {
+                    term30Btn.classList.add('active');
+                    term15Btn.classList.remove('active');
+                }
+                if (eqPctBtn && eqDolBtn) {
+                    eqPctBtn.classList.add('active');
+                    eqDolBtn.classList.remove('active');
+                }
+
+                updateCalculations(false);
+            });
+        }
+
+        // Initial Calculation on Load
+        updateCalculations(false);
+    });
+</script>
+</body>
+</html>
