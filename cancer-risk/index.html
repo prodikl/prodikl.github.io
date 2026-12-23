@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancer Risk & Lifestyle Behavior Explorer | Prodikl</title>
+    <meta name="description" content="Explore baseline cancer lifetime risks and interactive sliders showing how common lifestyle behaviors (smoking, alcohol, nitrites) change absolute and relative risk.">
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container">
+        <div class="header-nav">
+            <a href="/" class="back-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back to Home</span>
+            </a>
+            <div class="header-badges">
+                <span class="badge badge-highlight">🔬 Evidence-Based</span>
+                <span class="badge">Epidemiologic Dose-Response</span>
+                <span class="badge">IARC / WHO / ACS Citations</span>
+            </div>
+        </div>
+
+        <div class="header-content">
+            <h1>
+                <span>Cancer Risk & Lifestyle Explorer</span>
+            </h1>
+            <p class="subtitle">
+                Compare baseline lifetime cancer risks against behavioral exposures. Adjust the interactive sliders to see how dose frequency alters both relative risk multipliers and absolute probability (1 in N people).
+            </p>
+        </div>
+
+        <!-- Global Presets Bar -->
+        <div class="presets-bar">
+            <span class="presets-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                Sync All Exposures:
+            </span>
+            <div class="presets-buttons">
+                <button type="button" class="preset-btn active" data-preset="baseline">Non-Exposed / Baseline</button>
+                <button type="button" class="preset-btn" data-preset="light">Light / Occasional</button>
+                <button type="button" class="preset-btn" data-preset="moderate">Moderate / Daily</button>
+                <button type="button" class="preset-btn" data-preset="heavy">Heavy Exposure</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <!-- Educational Callout -->
+    <section class="info-banner" aria-label="Understanding Relative vs Absolute Risk">
+        <div class="info-banner-icon">💡</div>
+        <div class="info-banner-text">
+            <h4>Understanding Relative Risk vs. Absolute Risk</h4>
+            <p>
+                Headlines frequently report: <em>"Habit X doubles your risk!"</em> (a 2.0× <strong>Relative Risk</strong>). But your <strong>Absolute Risk</strong> depends on the baseline: doubling a rare 0.5% risk means moving from 1 in 200 to 1 in 100 (+0.5%), whereas increasing a 10% risk by 2× means moving to 20% (+10% absolute jump). The risk meter below illustrates how your absolute probability scales at each frequency level.
+            </p>
+        </div>
+    </section>
+
+    <!-- Dynamically Rendered Cancer Cards -->
+    <section id="cancersGrid" class="cancers-grid" aria-label="Cancer Risk Cards">
+        <!-- Javascript renders data-driven cards here -->
+    </section>
+
+    <!-- Side-by-Side Comparison Summary Table -->
+    <section class="comparison-section" aria-label="Side-by-side comparison summary">
+        <h3>Live Risk Comparison Summary</h3>
+        <p class="section-sub">Synchronized table showing your current slider selections across all tracked cancers.</p>
+        
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Cancer Type</th>
+                    <th>Behavior Tracked</th>
+                    <th>Selected Frequency</th>
+                    <th>Baseline Lifetime Risk</th>
+                    <th>Estimated Lifetime Risk</th>
+                    <th>Relative Multiplier</th>
+                </tr>
+            </thead>
+            <tbody id="comparisonTableBody">
+                <!-- Dynamically populated by app.js -->
+            </tbody>
+        </table>
+    </section>
+
+    <!-- Extensibility Note for Developers -->
+    <section class="info-banner" style="border-left-color: var(--accent-indigo); margin-bottom: 48px;">
+        <div class="info-banner-icon" style="color: var(--accent-indigo)">⚙️</div>
+        <div class="info-banner-text">
+            <h4>Extensible Architecture</h4>
+            <p>
+                This application renders entirely from a single clean JavaScript data structure (<code>CANCER_DATA</code>) at the top of <code>app.js</code>. To add skin cancer (UV / tanning bed exposure), esophageal cancer (hot beverages / alcohol), or cervical cancer (HPV), simply add a new object to the array—the UI, sliders, grids, and comparison tables will automatically render.
+            </p>
+        </div>
+    </section>
+
+    <!-- Medical & Epidemiological Disclaimer -->
+    <aside class="disclaimer-box" role="note">
+        <div class="disclaimer-icon">⚠️</div>
+        <div class="disclaimer-text">
+            <h5>Medical & Methodological Disclaimer</h5>
+            <p>
+                This tool is designed for educational and health communication purposes based on published meta-analyses and epidemiological cohort studies (including data from WHO IARC, CDC, and the American Cancer Society). Lifetime risk estimates represent population-wide statistical probabilities over an average human lifespan (~80 years). Individual risk is multifactorial and influenced by genetics (e.g., BRCA1/2, Lynch syndrome), occupational exposures (asbestos, silica), diet, exercise, and overall health. Consult a licensed physician for personalized screening schedules and medical guidance.
+            </p>
+        </div>
+    </aside>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <p>© 2026 Prodikl · Built for public health education and risk literacy.</p>
+    </div>
+</footer>
+
+<script src="./app.js"></script>
+</body>
+</html>
